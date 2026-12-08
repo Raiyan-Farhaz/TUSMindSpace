@@ -30,7 +30,10 @@ fun HomeScreen(
     onJournalClick: () -> Unit,
     onMeditationClick: () -> Unit,
     onResourcesClick: () -> Unit,
-    onSettingsClick: () -> Unit // NEW
+    onSettingsClick: () -> Unit,
+
+    // NEW: Receive the user's name
+    userName: String = ""
 ) {
 
     // Column arranges everything vertically
@@ -59,10 +62,11 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.width(32.dp))
 
-            // NEW: Clickable Settings image
+            // Clickable Settings image
             IconButton(
                 onClick = onSettingsClick
             ) {
+
                 Image(
                     painter = painterResource(id = R.drawable.settings),
                     contentDescription = "Settings",
@@ -91,7 +95,32 @@ fun HomeScreen(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(48.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // NEW: Personalised welcome message
+        Text(
+            text = if (userName.isNotBlank()) {
+                "Welcome, $userName!"
+            } else {
+                "Welcome!"
+            },
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF6750A4),
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // NEW: Friendly wellbeing message
+        Text(
+            text = "How are you feeling today?",
+            fontSize = 14.sp,
+            color = Color.DarkGray,
+            textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
 
         // Card 1 - Mood Tracker
         HomeMenuCard(

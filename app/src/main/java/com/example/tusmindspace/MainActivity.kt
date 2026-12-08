@@ -116,6 +116,9 @@ fun TUSMindSpaceApp() {
                 "email" to user.email,
                 "createdAt" to user.metadata?.creationTimestamp
             )
+            if (!user.displayName.isNullOrBlank()) {
+                userData["fullName"] = user.displayName
+            }
 
             firestore.collection("users")
                 .document(user.uid)
@@ -199,6 +202,9 @@ fun MainAppScreens(
 
     // Get application context
     val context = LocalContext.current.applicationContext
+
+    val userName = FirebaseAuth.getInstance()
+        .currentUser?.displayName.orEmpty()
 
     // Create a separate Room database for each user
     val database = remember(userId) {
@@ -290,10 +296,12 @@ fun MainAppScreens(
                 },
                 onSettingsClick = {
                     navController.navigate("settings")
-                }
+                },
+
+                // NEW: Pass user's name to Home screen
+                userName = userName
             )
         }
-
         // Settings screen
         composable("settings") {
 
