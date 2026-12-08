@@ -1,10 +1,11 @@
-
 package com.example.tusmindspace.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -19,18 +20,22 @@ import com.example.tusmindspace.R
 @Composable
 fun MeditationScreen(
     onBackClick: () -> Unit,
-    onHistoryClick: () -> Unit
+    onHistoryClick: () -> Unit,
+
+    // NEW: Open selected meditation
+    onMeditationClick: (String) -> Unit
 ) {
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // NEW: Back arrow and screen title
+        // Back arrow and screen title
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -50,7 +55,8 @@ fun MeditationScreen(
 
             Text(
                 text = "Guided Meditation",
-                style = MaterialTheme.typography.headlineMedium
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.Black
             )
         }
 
@@ -69,28 +75,48 @@ fun MeditationScreen(
 
         // Description
         Text(
-            "Take a short break and relax with a guided exercise"
+            text = "Take a short break and relax with a guided exercise",
+            color = Color.Black
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         // First exercise card
-        MeditationCard("Breathing Exercise", "5 mins")
+        MeditationCard(
+            name = "Breathing Exercise",
+            duration = "5 mins",
+            onClick = {
+                onMeditationClick("Breathing Exercise")
+            }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Second exercise card
-        MeditationCard("Relaxation", "10 mins")
+        MeditationCard(
+            name = "Relaxation",
+            duration = "10 mins",
+            onClick = {
+                onMeditationClick("Relaxation")
+            }
+        )
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Third exercise card
-        MeditationCard("Stress Relief", "10 mins")
+        MeditationCard(
+            name = "Stress Relief",
+            duration = "10 mins",
+            onClick = {
+                onMeditationClick("Stress Relief")
+            }
+        )
 
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(32.dp))
 
         // Open Meditation History
         Button(onClick = onHistoryClick) {
+
             Text("View Meditation History")
         }
 
@@ -98,6 +124,7 @@ fun MeditationScreen(
 
         // Return to Home
         Button(onClick = onBackClick) {
+
             Text("Back to Home")
         }
     }
@@ -107,7 +134,10 @@ fun MeditationScreen(
 @Composable
 fun MeditationCard(
     name: String,
-    duration: String
+    duration: String,
+
+    // NEW: Make the card clickable
+    onClick: () -> Unit
 ) {
 
     Row(
@@ -117,28 +147,41 @@ fun MeditationCard(
                 Color.LightGray,
                 RoundedCornerShape(10.dp)
             )
+            .clickable {
+                onClick()
+            }
             .padding(18.dp),
 
         verticalAlignment = Alignment.CenterVertically
     ) {
 
         // Play symbol
-        Text("▶")
+        Text(
+            text = "▶",
+            color = Color.Black
+        )
 
         Spacer(modifier = Modifier.width(10.dp))
 
         // Exercise name
         Text(
             text = name,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f),
+            color = Color.Black
         )
 
         // Duration
-        Text(duration)
+        Text(
+            text = duration,
+            color = Color.Black
+        )
 
         Spacer(modifier = Modifier.width(8.dp))
 
         // Arrow
-        Text("→")
+        Text(
+            text = "→",
+            color = Color.Black
+        )
     }
 }

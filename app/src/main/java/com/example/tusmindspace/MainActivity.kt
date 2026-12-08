@@ -2,6 +2,7 @@ package com.example.tusmindspace
 
 import android.os.Bundle
 import android.util.Log
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -17,8 +18,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-
-// NEW: Navigation argument imports
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 
@@ -32,6 +31,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tusmindspace.viewmodel.MoodViewModel
 import com.example.tusmindspace.viewmodel.JournalViewModel
+
+// NEW: Meditation ViewModel
+import com.example.tusmindspace.viewmodel.MeditationViewModel
 
 // Firebase Authentication
 import com.google.firebase.auth.FirebaseAuth
@@ -59,8 +61,11 @@ import com.example.tusmindspace.screens.MoodHistoryScreen
 import com.example.tusmindspace.screens.JournalHistoryScreen
 import com.example.tusmindspace.screens.MeditationHistoryScreen
 
-// NEW: Import Journal Details screen
+// Journal Details screen
 import com.example.tusmindspace.screens.JournalDetailsScreen
+
+// NEW: Meditation Details screen
+import com.example.tusmindspace.screens.MeditationDetailsScreen
 
 // App theme
 import com.example.tusmindspace.ui.theme.TUSMindSpaceTheme
@@ -142,6 +147,7 @@ fun TUSMindSpaceApp() {
 
             // Login screen
             composable("login") {
+
                 LoginScreen(
                     onLoginSuccess = {
                         userId = auth.currentUser?.uid
@@ -154,6 +160,7 @@ fun TUSMindSpaceApp() {
 
             // Registration screen
             composable("register") {
+
                 RegisterScreen(
                     onRegisterSuccess = {
                         userId = auth.currentUser?.uid
@@ -202,8 +209,11 @@ fun MainAppScreens(
             "tusmindspace_database_$userId"
         )
 
-            // NEW: Upgrade database without deleting existing records
-            .addMigrations(AppDatabase.MIGRATION_2_3)
+            // UPDATED: Register both database migrations
+            .addMigrations(
+                AppDatabase.MIGRATION_2_3,
+                AppDatabase.MIGRATION_3_4
+            )
 
             .build()
     }
@@ -232,6 +242,23 @@ fun MainAppScreens(
                 modelClass: Class<T>
             ): T {
                 return JournalViewModel(database.journalDao()) as T
+            }
+        }
+    )
+
+    // NEW: Create MeditationViewModel
+    // Connect MeditationViewModel to MeditationDao
+    val meditationViewModel: MeditationViewModel = viewModel(
+        key = "meditation_$userId",
+        factory = object : ViewModelProvider.Factory {
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(
+                modelClass: Class<T>
+            ): T {
+                return MeditationViewModel(
+                    database.meditationDao()
+                ) as T
             }
         }
     )
@@ -317,7 +344,7 @@ fun MainAppScreens(
             )
         }
 
-        // UPDATED: Journal History screen
+        // Journal History screen
         composable("journal_history") {
 
             JournalHistoryScreen(
@@ -325,7 +352,7 @@ fun MainAppScreens(
                     navController.popBackStack()
                 },
 
-                // NEW: Open selected journal using its ID
+                // Open selected journal using its ID
                 onDetailsClick = { journalId ->
                     navController.navigate(
                         "journal_details/$journalId"
@@ -336,7 +363,7 @@ fun MainAppScreens(
             )
         }
 
-        // NEW: Journal Details screen
+        // Journal Details screen
         composable(
             route = "journal_details/{journalId}",
 
@@ -367,26 +394,71 @@ fun MainAppScreens(
             }
         }
 
-        // Guided Meditation screen
+        // UPDATED: Guided Meditation screen
         composable("med") {
 
             MeditationScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
+
                 onHistoryClick = {
                     navController.navigate("meditation_history")
+                },
+
+                // NEW: Open selected meditation
+                onMeditationClick = { meditationName ->
+
+                    navController.navigate(
+                        "meditation_details/${Uri.encode(meditationName)}"
+                    )
                 }
             )
         }
 
-        // Meditation History screen
+        // NEW: Meditation Details screen
+        composable(
+            route = "meditation_details/{meditationName}",
+
+            // Define meditationName as a String argument
+            arguments = listOf(
+                navArgument("meditationName") {
+                    type = NavType.StringType
+                }
+            )
+
+        ) { backStackEntry ->
+
+            // Retrieve the selected meditation name
+            val meditationName =
+                backStackEntry.arguments?.getString(
+                    "meditationName"
+                )
+
+            if (meditationName != null) {
+
+                MeditationDetailsScreen(
+                    meditationName = meditationName,
+
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+
+                    meditationViewModel = meditationViewModel
+                )
+            }
+        }
+
+        // UPDATED: Meditation History screen
         composable("meditation_history") {
 
             MeditationHistoryScreen(
                 onBackClick = {
                     navController.popBackStack()
-                }
+                },
+
+                // NEW: Connect history to MeditationViewModel
+                meditationViewModel = meditationViewModel
             )
         }
 
