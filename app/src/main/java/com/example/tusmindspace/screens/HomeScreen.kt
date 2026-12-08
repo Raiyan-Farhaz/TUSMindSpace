@@ -1,4 +1,3 @@
-
 package com.example.tusmindspace.screens
 
 import androidx.compose.foundation.background
@@ -7,7 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,13 +18,19 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.example.tusmindspace.R
+
+// Allow scrolling on smaller screens
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+
 // This function creates Home screen
 @Composable
 fun HomeScreen(
     onMoodClick: () -> Unit,
     onJournalClick: () -> Unit,
     onMeditationClick: () -> Unit,
-    onResourcesClick: () -> Unit
+    onResourcesClick: () -> Unit,
+    onSettingsClick: () -> Unit // NEW
 ) {
 
     // Column arranges everything vertically
@@ -34,17 +38,19 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // Top row with app symbol and notification bell
+        // Top row with app logo and Settings image
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Display the image from drawable
+
+            // Display the original app logo
             Image(
                 painter = painterResource(id = R.drawable.home_logo),
                 contentDescription = "TUSMindSpace Logo",
@@ -53,13 +59,16 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.width(32.dp))
 
-            // Notification icon (not clickable yet)
-            Icon(
-                imageVector = Icons.Outlined.Notifications,
-                contentDescription = "Notifications",
-                modifier = Modifier.size(40.dp),
-                tint = Color.Black
-            )
+            // NEW: Clickable Settings image
+            IconButton(
+                onClick = onSettingsClick
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.settings),
+                    contentDescription = "Settings",
+                    modifier = Modifier.size(40.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))

@@ -1,4 +1,3 @@
-
 package com.example.tusmindspace.viewmodel
 
 import androidx.lifecycle.ViewModel
@@ -17,18 +16,24 @@ class JournalViewModel(
     val allJournals: Flow<List<JournalEntity>> =
         journalDao.getAllJournals()
 
-    // Save the journal text written by the student
-    fun saveJournal(journalText: String) {
+    // NEW: Get a specific journal using its ID
+    fun getJournalById(journalId: Int): Flow<JournalEntity?> {
+        return journalDao.getJournalById(journalId)
+    }
+
+    // UPDATED: Save the journal title and text
+    fun saveJournal(journalTitle: String, journalText: String) {
 
         // Don't save an empty journal entry
-        if (journalText.isBlank()) return
+        if (journalTitle.isBlank() || journalText.isBlank()) return
 
         // Run database operation in a coroutine
         viewModelScope.launch {
 
             // Create a new journal record
             val newJournal = JournalEntity(
-                content = journalText
+                title = journalTitle.trim(),
+                content = journalText.trim()
             )
 
             // Insert the journal into the database
@@ -36,5 +41,3 @@ class JournalViewModel(
         }
     }
 }
-
-

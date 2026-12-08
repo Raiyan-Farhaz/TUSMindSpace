@@ -1,17 +1,26 @@
-
 package com.example.tusmindspace
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 
 // Navigation imports
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+
+// NEW: Navigation argument imports
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 
 // Room Database imports
 import androidx.room.Room
@@ -24,17 +33,34 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tusmindspace.viewmodel.MoodViewModel
 import com.example.tusmindspace.viewmodel.JournalViewModel
 
-// Import screens
+// Firebase Authentication
+import com.google.firebase.auth.FirebaseAuth
+
+// Firebase Firestore imports
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+
+// Login and Registration screens
+import com.example.tusmindspace.screens.LoginScreen
+import com.example.tusmindspace.screens.RegisterScreen
+
+// Import existing screens
 import com.example.tusmindspace.screens.HomeScreen
 import com.example.tusmindspace.screens.MoodScreen
 import com.example.tusmindspace.screens.JournalScreen
 import com.example.tusmindspace.screens.MeditationScreen
 import com.example.tusmindspace.screens.WellbeingResourcesScreen
 
+// Settings screen
+import com.example.tusmindspace.screens.SettingsScreen
+
 // Import history screens
 import com.example.tusmindspace.screens.MoodHistoryScreen
 import com.example.tusmindspace.screens.JournalHistoryScreen
 import com.example.tusmindspace.screens.MeditationHistoryScreen
+
+// NEW: Import Journal Details screen
+import com.example.tusmindspace.screens.JournalDetailsScreen
 
 // App theme
 import com.example.tusmindspace.ui.theme.TUSMindSpaceTheme
@@ -53,27 +79,138 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// This function manages navigation between screens
+// Manage Firebase Authentication
 @Composable
 fun TUSMindSpaceApp() {
+
+    val auth = remember {
+        FirebaseAuth.getInstance()
+    }
+
+    // Connect to Cloud Firestore
+    val firestore = remember {
+        FirebaseFirestore.getInstance()
+    }
+
+    // Check whether a user is already logged in
+    var userId by remember {
+        mutableStateOf(auth.currentUser?.uid)
+    }
+
+    val currentUserId = userId
+
+    // Store user information in Cloud Firestore
+    LaunchedEffect(currentUserId) {
+
+        val user = auth.currentUser
+
+        if (user != null && user.uid == currentUserId) {
+
+            val userData = hashMapOf(
+                "uid" to user.uid,
+                "email" to user.email,
+                "createdAt" to user.metadata?.creationTimestamp
+            )
+
+            firestore.collection("users")
+                .document(user.uid)
+                .set(userData, SetOptions.merge())
+                .addOnSuccessListener {
+                    Log.d(
+                        "Firestore",
+                        "User information saved"
+                    )
+                }
+                .addOnFailureListener { error ->
+                    Log.e(
+                        "Firestore",
+                        "Failed to save user",
+                        error
+                    )
+                }
+        }
+    }
+
+    if (currentUserId == null) {
+
+        val navController = rememberNavController()
+
+        NavHost(
+            navController = navController,
+            startDestination = "login"
+        ) {
+
+            // Login screen
+            composable("login") {
+                LoginScreen(
+                    onLoginSuccess = {
+                        userId = auth.currentUser?.uid
+                    },
+                    onRegisterClick = {
+                        navController.navigate("register")
+                    }
+                )
+            }
+
+            // Registration screen
+            composable("register") {
+                RegisterScreen(
+                    onRegisterSuccess = {
+                        userId = auth.currentUser?.uid
+                    },
+                    onLoginClick = {
+                        navController.popBackStack()
+                    }
+                )
+            }
+        }
+
+    } else {
+
+        // Open existing app after authentication
+        key(currentUserId) {
+
+            MainAppScreens(
+                userId = currentUserId,
+
+                // Firebase Logout functionality
+                onLogout = {
+                    auth.signOut()
+                    userId = null
+                }
+            )
+        }
+    }
+}
+
+// Manage existing application screens
+@Composable
+fun MainAppScreens(
+    userId: String,
+    onLogout: () -> Unit
+) {
 
     // Get application context
     val context = LocalContext.current.applicationContext
 
-    // Create or open the Room Database
-    val database = remember {
+    // Create a separate Room database for each user
+    val database = remember(userId) {
+
         Room.databaseBuilder(
             context,
             AppDatabase::class.java,
-            "tusmindspace_database"
+            "tusmindspace_database_$userId"
         )
-            // Allow database recreation when version changes
-            .fallbackToDestructiveMigration(true)
+
+            // NEW: Upgrade database without deleting existing records
+            .addMigrations(AppDatabase.MIGRATION_2_3)
+
             .build()
     }
 
     // Create MoodViewModel and connect it to MoodDao
     val moodViewModel: MoodViewModel = viewModel(
+        key = "mood_$userId",
         factory = object : ViewModelProvider.Factory {
 
             @Suppress("UNCHECKED_CAST")
@@ -87,6 +224,7 @@ fun TUSMindSpaceApp() {
 
     // Create JournalViewModel and connect it to JournalDao
     val journalViewModel: JournalViewModel = viewModel(
+        key = "journal_$userId",
         factory = object : ViewModelProvider.Factory {
 
             @Suppress("UNCHECKED_CAST")
@@ -101,7 +239,7 @@ fun TUSMindSpaceApp() {
     // Create navigation controller
     val navController = rememberNavController()
 
-    // Define all screens and their routes
+    // Define all existing screens and routes
     NavHost(
         navController = navController,
         startDestination = "home"
@@ -109,6 +247,7 @@ fun TUSMindSpaceApp() {
 
         // Home screen
         composable("home") {
+
             HomeScreen(
                 onMoodClick = {
                     navController.navigate("mood")
@@ -121,18 +260,32 @@ fun TUSMindSpaceApp() {
                 },
                 onResourcesClick = {
                     navController.navigate("resources")
+                },
+                onSettingsClick = {
+                    navController.navigate("settings")
                 }
+            )
+        }
+
+        // Settings screen
+        composable("settings") {
+
+            SettingsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onLogoutClick = onLogout
             )
         }
 
         // Mood Tracker screen
         composable("mood") {
+
             MoodScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onHistoryClick = {
-                    // Open Mood History
                     navController.navigate("mood_history")
                 },
                 moodViewModel = moodViewModel
@@ -141,9 +294,9 @@ fun TUSMindSpaceApp() {
 
         // Mood History screen
         composable("mood_history") {
+
             MoodHistoryScreen(
                 onBackClick = {
-                    // Go back to Mood Tracker
                     navController.popBackStack()
                 },
                 moodViewModel = moodViewModel
@@ -152,37 +305,76 @@ fun TUSMindSpaceApp() {
 
         // Personal Journal screen
         composable("journal") {
+
             JournalScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onHistoryClick = {
-                    // Open Journal History
                     navController.navigate("journal_history")
                 },
                 journalViewModel = journalViewModel
             )
         }
 
-        // Journal History screen
+        // UPDATED: Journal History screen
         composable("journal_history") {
+
             JournalHistoryScreen(
                 onBackClick = {
-                    // Go back to Personal Journal
                     navController.popBackStack()
                 },
+
+                // NEW: Open selected journal using its ID
+                onDetailsClick = { journalId ->
+                    navController.navigate(
+                        "journal_details/$journalId"
+                    )
+                },
+
                 journalViewModel = journalViewModel
             )
         }
 
+        // NEW: Journal Details screen
+        composable(
+            route = "journal_details/{journalId}",
+
+            // Define journalId as an integer argument
+            arguments = listOf(
+                navArgument("journalId") {
+                    type = NavType.IntType
+                }
+            )
+
+        ) { backStackEntry ->
+
+            // Retrieve the selected journal ID
+            val journalId =
+                backStackEntry.arguments?.getInt("journalId")
+
+            if (journalId != null) {
+
+                JournalDetailsScreen(
+                    journalId = journalId,
+
+                    onBackClick = {
+                        navController.popBackStack()
+                    },
+
+                    journalViewModel = journalViewModel
+                )
+            }
+        }
+
         // Guided Meditation screen
         composable("med") {
+
             MeditationScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
                 onHistoryClick = {
-                    // Open Meditation History
                     navController.navigate("meditation_history")
                 }
             )
@@ -190,6 +382,7 @@ fun TUSMindSpaceApp() {
 
         // Meditation History screen
         composable("meditation_history") {
+
             MeditationHistoryScreen(
                 onBackClick = {
                     navController.popBackStack()
@@ -199,6 +392,7 @@ fun TUSMindSpaceApp() {
 
         // Wellbeing Resources screen
         composable("resources") {
+
             WellbeingResourcesScreen(
                 onBackClick = {
                     navController.popBackStack()

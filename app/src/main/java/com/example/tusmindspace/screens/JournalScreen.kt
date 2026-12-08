@@ -1,4 +1,3 @@
-
 package com.example.tusmindspace.screens
 
 import android.widget.Toast
@@ -20,6 +19,11 @@ import androidx.compose.ui.unit.sp
 import com.example.tusmindspace.R
 import com.example.tusmindspace.viewmodel.JournalViewModel
 
+// NEW: Scrolling and state imports
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+
 // This function creates the Personal Journal screen
 @Composable
 fun JournalScreen(
@@ -28,8 +32,15 @@ fun JournalScreen(
     journalViewModel: JournalViewModel
 ) {
 
+    // NEW: Temporarily stores the journal title
+    var journalTitle by rememberSaveable {
+        mutableStateOf("")
+    }
+
     // Temporarily stores what the user types
-    var journalText by remember { mutableStateOf("") }
+    var journalText by rememberSaveable {
+        mutableStateOf("")
+    }
 
     // Get context to display Toast messages
     val context = LocalContext.current
@@ -39,6 +50,7 @@ fun JournalScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
+            .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
 
@@ -119,6 +131,51 @@ fun JournalScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // NEW: Journal title label
+        Text(
+            text = "Journal Title",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // NEW: Journal title input field
+        OutlinedTextField(
+            value = journalTitle,
+            onValueChange = {
+                journalTitle = it
+            },
+            placeholder = {
+                Text(
+                    text = "Enter a title...",
+                    color = Color.DarkGray
+                )
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(4.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color(0xFFD9D9D9),
+                unfocusedContainerColor = Color(0xFFD9D9D9),
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black
+            )
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // NEW: Journal description label
+        Text(
+            text = "Description",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = Color.Black
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
         // Large journal writing box
         OutlinedTextField(
             value = journalText,
@@ -137,7 +194,9 @@ fun JournalScreen(
             shape = RoundedCornerShape(4.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color(0xFFD9D9D9),
-                unfocusedContainerColor = Color(0xFFD9D9D9)
+                unfocusedContainerColor = Color(0xFFD9D9D9),
+                focusedTextColor = Color.Black,
+                unfocusedTextColor = Color.Black
             )
         )
 
@@ -147,11 +206,17 @@ fun JournalScreen(
         Button(
             onClick = {
 
-                // Check if the student has written something
-                if (journalText.isNotBlank()) {
+                // NEW: Check both title and description
+                if (
+                    journalTitle.isNotBlank() &&
+                    journalText.isNotBlank()
+                ) {
 
-                    // Request saving journal text using ViewModel
-                    journalViewModel.saveJournal(journalText)
+                    // UPDATED: Save title and text using ViewModel
+                    journalViewModel.saveJournal(
+                        journalTitle,
+                        journalText
+                    )
 
                     // Display confirmation message
                     Toast.makeText(
@@ -160,15 +225,16 @@ fun JournalScreen(
                         Toast.LENGTH_SHORT
                     ).show()
 
-                    // Clear the writing box
+                    // NEW: Clear both input fields
+                    journalTitle = ""
                     journalText = ""
 
                 } else {
 
-                    // Display message if writing box is empty
+                    // Display message if either field is empty
                     Toast.makeText(
                         context,
-                        "Please write something first!",
+                        "Please enter a title and description!",
                         Toast.LENGTH_SHORT
                     ).show()
                 }

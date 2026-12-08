@@ -1,4 +1,3 @@
-
 package com.example.tusmindspace.database
 
 import androidx.room.Dao
@@ -18,6 +17,8 @@ interface JournalDao {
     // Get all saved journal entries, newest first
     @Query("SELECT * FROM journals ORDER BY date DESC")
     fun getAllJournals(): Flow<List<JournalEntity>>
+
+    // NEW: Get a specific journal using its unique ID
+    @Query("SELECT * FROM journals WHERE id = :journalId")
+    fun getJournalById(journalId: Int): Flow<JournalEntity?>
 }
-
-

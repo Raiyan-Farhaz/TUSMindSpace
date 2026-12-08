@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    id("com.google.gms.google-services")
+
 }
 android {
     namespace = "com.example.tusmindspace"
@@ -56,6 +58,14 @@ dependencies {
     // Room Database
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
+    // Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
+
+// Firebase Authentication
+    implementation("com.google.firebase:firebase-auth")
+
+// Firebase Cloud Firestore
+    implementation("com.google.firebase:firebase-firestore")
 // Generates Room database implementation
     ksp("androidx.room:room-compiler:2.8.4")
 }

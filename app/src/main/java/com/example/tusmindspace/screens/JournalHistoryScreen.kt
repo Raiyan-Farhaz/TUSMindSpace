@@ -1,4 +1,3 @@
-
 package com.example.tusmindspace.screens
 
 import androidx.compose.foundation.background
@@ -20,10 +19,14 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// NEW: Import for shortening the description
+import androidx.compose.ui.text.style.TextOverflow
+
 // Screen that displays saved journal entries
 @Composable
 fun JournalHistoryScreen(
     onBackClick: () -> Unit,
+    onDetailsClick: (Int) -> Unit,
     journalViewModel: JournalViewModel
 ) {
 
@@ -34,7 +37,10 @@ fun JournalHistoryScreen(
 
     // Format saved timestamps into readable dates
     val dateFormat = remember {
-        SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault())
+        SimpleDateFormat(
+            "dd MMM yyyy, hh:mm a",
+            Locale.getDefault()
+        )
     }
 
     Column(
@@ -68,6 +74,15 @@ fun JournalHistoryScreen(
             )
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // NEW: Screen description
+        Text(
+            text = "View your previous journal entries",
+            fontSize = 14.sp,
+            color = Color.DarkGray
+        )
+
         Spacer(modifier = Modifier.height(24.dp))
 
         // Check whether journal entries exist
@@ -86,7 +101,10 @@ fun JournalHistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
 
-                items(journals) { journal ->
+                items(
+                    items = journals,
+                    key = { it.id }
+                ) { journal ->
 
                     Column(
                         modifier = Modifier
@@ -98,9 +116,32 @@ fun JournalHistoryScreen(
                             .padding(16.dp)
                     ) {
 
+                        // NEW: Display journal title
+                        Text(
+                            text = journal.title,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.Black
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        // UPDATED: Display a short description
+                        Text(
+                            text = journal.content,
+                            fontSize = 15.sp,
+                            color = Color.Black,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
                         // Display date and time
                         Text(
-                            text = dateFormat.format(Date(journal.date)),
+                            text = dateFormat.format(
+                                Date(journal.date)
+                            ),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF673AB7)
@@ -108,12 +149,22 @@ fun JournalHistoryScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // Display saved journal text
-                        Text(
-                            text = journal.content,
-                            fontSize = 15.sp,
-                            color = Color.Black
-                        )
+                        // NEW: View Details button
+                        TextButton(
+                            onClick = {
+                                onDetailsClick(journal.id)
+                            },
+                            modifier = Modifier.align(
+                                Alignment.End
+                            )
+                        ) {
+
+                            Text(
+                                text = "View Details →",
+                                color = Color(0xFF673AB7),
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
                     }
                 }
             }
