@@ -22,7 +22,7 @@ fun MeditationScreen(
     onBackClick: () -> Unit,
     onHistoryClick: () -> Unit,
 
-    //  Open selected meditation
+    // Open selected meditation
     onMeditationClick: (String) -> Unit
 ) {
 
@@ -116,7 +116,6 @@ fun MeditationScreen(
 
         // Open Meditation History
         Button(onClick = onHistoryClick) {
-
             Text("View Meditation History")
         }
 
@@ -124,7 +123,6 @@ fun MeditationScreen(
 
         // Return to Home
         Button(onClick = onBackClick) {
-
             Text("Back to Home")
         }
     }
@@ -135,53 +133,55 @@ fun MeditationScreen(
 fun MeditationCard(
     name: String,
     duration: String,
-
-    //  Make the card clickable
     onClick: () -> Unit
 ) {
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                Color.LightGray,
-                RoundedCornerShape(10.dp)
-            )
-            .clickable {
-                onClick()
-            }
-            .padding(18.dp),
-
-        verticalAlignment = Alignment.CenterVertically
+    // UPDATED: Material 3 Card component
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.LightGray
+        )
     ) {
 
-        // Play symbol
-        Text(
-            text = "▶",
-            color = Color.Black
-        )
+        // Arrange card contents horizontally
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
-        Spacer(modifier = Modifier.width(10.dp))
+            // Play symbol
+            Text(
+                text = "▶",
+                color = Color.Black
+            )
 
-        // Exercise name
-        Text(
-            text = name,
-            modifier = Modifier.weight(1f),
-            color = Color.Black
-        )
+            Spacer(modifier = Modifier.width(10.dp))
 
-        // Duration
-        Text(
-            text = duration,
-            color = Color.Black
-        )
+            // Exercise name
+            Text(
+                text = name,
+                modifier = Modifier.weight(1f),
+                color = Color.Black
+            )
 
-        Spacer(modifier = Modifier.width(8.dp))
+            // Duration
+            Text(
+                text = duration,
+                color = Color.Black
+            )
 
-        // Arrow
-        Text(
-            text = "→",
-            color = Color.Black
-        )
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Arrow
+            Text(
+                text = "→",
+                color = Color.Black
+            )
+        }
     }
 }

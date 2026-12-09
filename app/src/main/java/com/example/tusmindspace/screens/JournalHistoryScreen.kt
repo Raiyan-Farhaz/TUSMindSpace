@@ -19,7 +19,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-//  Import for shortening the description
+// Import for shortening the description
 import androidx.compose.ui.text.style.TextOverflow
 
 // Screen that displays saved journal entries
@@ -76,7 +76,7 @@ fun JournalHistoryScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        //  Screen description
+        // Screen description
         Text(
             text = "View your previous journal entries",
             fontSize = 14.sp,
@@ -106,64 +106,71 @@ fun JournalHistoryScreen(
                     key = { it.id }
                 ) { journal ->
 
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(
-                                Color(0xFFF0EAF8),
-                                RoundedCornerShape(8.dp)
-                            )
-                            .padding(16.dp)
+                    // UPDATED: Material 3 Card for each journal
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color(0xFFF0EAF8)
+                        )
                     ) {
 
-                        //  Display journal title
-                        Text(
-                            text = journal.title,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.Black
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // UPDATED: Display a short description
-                        Text(
-                            text = journal.content,
-                            fontSize = 15.sp,
-                            color = Color.Black,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        // Display date and time
-                        Text(
-                            text = dateFormat.format(
-                                Date(journal.date)
-                            ),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF673AB7)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        //  View Details button
-                        TextButton(
-                            onClick = {
-                                onDetailsClick(journal.id)
-                            },
-                            modifier = Modifier.align(
-                                Alignment.End
-                            )
+                        // Arrange journal contents vertically
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
                         ) {
 
+                            // Display journal title
                             Text(
-                                text = "View Details →",
-                                color = Color(0xFF673AB7),
-                                fontWeight = FontWeight.Medium
+                                text = journal.title,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.Black
                             )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            // Display a short description
+                            Text(
+                                text = journal.content,
+                                fontSize = 15.sp,
+                                color = Color.Black,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            // Display date and time
+                            Text(
+                                text = dateFormat.format(
+                                    Date(journal.date)
+                                ),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF673AB7)
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            // View Details button
+                            TextButton(
+                                onClick = {
+                                    onDetailsClick(journal.id)
+                                },
+                                modifier = Modifier.align(
+                                    Alignment.End
+                                )
+                            ) {
+
+                                Text(
+                                    text = "View Details →",
+                                    color = Color(0xFF673AB7),
+                                    fontWeight = FontWeight.Medium
+                                )
+                            }
                         }
                     }
                 }

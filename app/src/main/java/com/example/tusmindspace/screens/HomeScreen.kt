@@ -1,7 +1,6 @@
 package com.example.tusmindspace.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -66,7 +65,6 @@ fun HomeScreen(
             IconButton(
                 onClick = onSettingsClick
             ) {
-
                 Image(
                     painter = painterResource(id = R.drawable.settings),
                     contentDescription = "Settings",
@@ -97,7 +95,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        //  Personalised welcome message
+        // Personalised welcome message
         Text(
             text = if (userName.isNotBlank()) {
                 "Welcome, $userName!"
@@ -112,7 +110,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        //  Friendly wellbeing message
+        // Friendly wellbeing message
         Text(
             text = "How are you feeling today?",
             fontSize = 14.sp,
@@ -161,33 +159,40 @@ fun HomeMenuCard(
     onClick: () -> Unit
 ) {
 
-    Row(
+    // UPDATED: Material 3 Card component
+    Card(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(65.dp)
-            .background(
-                color = Color(0xFFD9D9D9),
-                shape = RoundedCornerShape(10.dp)
-            )
-            .clickable { onClick() }
-            .padding(horizontal = 20.dp),
-
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+            .height(65.dp),
+        shape = RoundedCornerShape(10.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFD9D9D9)
+        )
     ) {
 
-        // Name of the screen
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            color = Color.Black
-        )
+        // Arrange card contents horizontally
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
 
-        // Arrow on the right
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-            contentDescription = "Open $title",
-            tint = Color.Black
-        )
+            // Name of the screen
+            Text(
+                text = title,
+                fontSize = 16.sp,
+                color = Color.Black
+            )
+
+            // Arrow on the right
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = "Open $title",
+                tint = Color.Black
+            )
+        }
     }
 }
