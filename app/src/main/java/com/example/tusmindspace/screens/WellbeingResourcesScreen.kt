@@ -25,12 +25,33 @@ import com.example.tusmindspace.R
 
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
+
+// NEW: Google Maps imports
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.rememberCameraPositionState
 
 // Creates the Wellbeing Resources screen
 @Composable
 fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
     val context = LocalContext.current
+
+    // NEW: Approximate TUS Moylish location
+    val tusLocation = LatLng(52.6747, -8.6490)
+
+    // NEW: Initial map position and zoom level
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(
+            tusLocation,
+            14f
+        )
+    }
 
     // Function to open the phone dialler
     fun openDialler(phoneNumber: String) {
@@ -41,7 +62,6 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
         )
 
         try {
-
             context.startActivity(intent)
 
         } catch (e: ActivityNotFoundException) {
@@ -109,24 +129,39 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        // Temporary Google Maps placeholder
-        Box(
+        // NEW: Interactive Google Maps
+        GoogleMap(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(170.dp)
-                .background(
-                    Color(0xFFE5E5E5),
-                    RoundedCornerShape(10.dp)
-                ),
-            contentAlignment = Alignment.Center
+                .height(250.dp)
+                .clip(RoundedCornerShape(10.dp)),
+
+            cameraPositionState = cameraPositionState,
+
+            uiSettings = MapUiSettings(
+                zoomControlsEnabled = true
+            )
         ) {
 
-            Text(
-                text = "Google Maps will appear here",
-                fontSize = 14.sp,
-                color = Color.DarkGray
+            // NEW: TUS Moylish marker
+            Marker(
+                state = MarkerState(
+                    position = tusLocation
+                ),
+                title = "TUS Moylish Campus",
+                snippet = "Student support and wellbeing services"
             )
         }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // NEW: Map instructions
+        Text(
+            text = "Tap a map marker to view location information.",
+            fontSize = 12.sp,
+            color = Color.DarkGray,
+            textAlign = TextAlign.Center
+        )
 
         Spacer(modifier = Modifier.height(30.dp))
 
@@ -148,7 +183,7 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // UPDATED: TUS contact card
+        // TUS contact card
         ContactCard(
             title = "TUS Moylish Reception",
             phoneNumber = "061 293000",
@@ -159,7 +194,7 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(15.dp))
 
-        // UPDATED: Counselling contact card
+        // Counselling contact card
         ContactCard(
             title = "Counselling Services",
             phoneNumber = "061 293129",
@@ -182,7 +217,7 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
     }
 }
 
-// NEW: Reusable contact card
+// Reusable contact card
 @Composable
 fun ContactCard(
     title: String,
