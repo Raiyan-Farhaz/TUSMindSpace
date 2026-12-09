@@ -31,13 +31,13 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        // NEW: Check whether this is an automatic reminder
+        // Check whether this is an automatic reminder
         val isScheduledReminder = intent.getBooleanExtra(
             "isScheduledReminder",
             false
         )
 
-        // NEW: Schedule the next day's reminder
+        // Schedule the next day's reminder
         if (isScheduledReminder) {
 
             val hour = intent.getIntExtra("hour", 18)

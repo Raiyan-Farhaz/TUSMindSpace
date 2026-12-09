@@ -16,7 +16,7 @@ class JournalViewModel(
     val allJournals: Flow<List<JournalEntity>> =
         journalDao.getAllJournals()
 
-    // NEW: Get a specific journal using its ID
+    // Get a specific journal using its ID
     fun getJournalById(journalId: Int): Flow<JournalEntity?> {
         return journalDao.getJournalById(journalId)
     }

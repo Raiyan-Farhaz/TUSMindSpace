@@ -39,7 +39,7 @@ object ReminderScheduler {
 
         intent.putExtra("userId", userId)
 
-        // NEW: Store reminder time for the next day
+        // Store reminder time for the next day
         intent.putExtra("hour", hour)
         intent.putExtra("minute", minute)
         intent.putExtra("isScheduledReminder", true)
@@ -89,7 +89,7 @@ object ReminderScheduler {
         // Cancel previous reminder
         alarmManager.cancel(pendingIntent)
 
-        // NEW: Schedule an exact alarm when permitted
+        // Schedule an exact alarm when permitted
         try {
 
             if (canScheduleExactAlarms(context)) {

@@ -33,7 +33,7 @@ import com.example.tusmindspace.viewmodel.MoodViewModel
 import com.example.tusmindspace.viewmodel.JournalViewModel
 import com.example.tusmindspace.viewmodel.MeditationViewModel
 
-// NEW: Settings ViewModel
+//  Settings ViewModel
 import com.example.tusmindspace.viewmodel.SettingsViewModel
 
 // Firebase Authentication
@@ -76,7 +76,7 @@ import android.content.pm.PackageManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
-// NEW: Reminder scheduler imports
+//  Reminder scheduler imports
 import com.example.tusmindspace.notifications.ReminderScheduler
 import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.flow.first
@@ -337,7 +337,7 @@ fun MainAppScreens(
         }
     )
 
-    // NEW: Create SettingsViewModel
+    // Create SettingsViewModel
     val settingsViewModel: SettingsViewModel = viewModel(
         key = "settings_$userId",
         factory = object : ViewModelProvider.Factory {
@@ -353,7 +353,7 @@ fun MainAppScreens(
         }
     )
 
-    // NEW: Restore saved reminder when user opens the app
+    //  Restore saved reminder when user opens the app
     LaunchedEffect(userId) {
 
         val preferences =
@@ -433,7 +433,7 @@ fun MainAppScreens(
 
                 onLogoutClick = {
 
-                    // NEW: Cancel reminders when logging out
+                    //  Cancel reminders when logging out
                     ReminderScheduler.cancelReminder(
                         context = context,
                         userId = userId
@@ -448,7 +448,7 @@ fun MainAppScreens(
                     onLogout()
                 },
 
-                // NEW: Connect SettingsViewModel
+                //  Connect SettingsViewModel
                 settingsViewModel = settingsViewModel
             )
         }

@@ -165,9 +165,9 @@ fun HomeMenuCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(65.dp),
-        shape = RoundedCornerShape(10.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFD9D9D9)
+            containerColor = Color(0xFFF0EAF8)
         )
     ) {
 
