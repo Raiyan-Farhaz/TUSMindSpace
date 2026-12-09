@@ -31,9 +31,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.tusmindspace.viewmodel.MoodViewModel
 import com.example.tusmindspace.viewmodel.JournalViewModel
-
-// NEW: Meditation ViewModel
 import com.example.tusmindspace.viewmodel.MeditationViewModel
+
+// NEW: Settings ViewModel
+import com.example.tusmindspace.viewmodel.SettingsViewModel
 
 // Firebase Authentication
 import com.google.firebase.auth.FirebaseAuth
@@ -52,8 +53,6 @@ import com.example.tusmindspace.screens.MoodScreen
 import com.example.tusmindspace.screens.JournalScreen
 import com.example.tusmindspace.screens.MeditationScreen
 import com.example.tusmindspace.screens.WellbeingResourcesScreen
-
-// Settings screen
 import com.example.tusmindspace.screens.SettingsScreen
 
 // Import history screens
@@ -61,19 +60,62 @@ import com.example.tusmindspace.screens.MoodHistoryScreen
 import com.example.tusmindspace.screens.JournalHistoryScreen
 import com.example.tusmindspace.screens.MeditationHistoryScreen
 
-// Journal Details screen
+// Details screens
 import com.example.tusmindspace.screens.JournalDetailsScreen
-
-// NEW: Meditation Details screen
 import com.example.tusmindspace.screens.MeditationDetailsScreen
 
 // App theme
 import com.example.tusmindspace.ui.theme.TUSMindSpaceTheme
 
+// Notification imports
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.Build
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+
+// NEW: Reminder scheduler imports
+import com.example.tusmindspace.notifications.ReminderScheduler
+import androidx.core.app.NotificationManagerCompat
+import kotlinx.coroutines.flow.first
+
+
 class MainActivity : ComponentActivity() {
+
+    // Request notification permission
+    private val requestPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+
+        if (granted) {
+            Log.d("Notifications", "Permission granted")
+        } else {
+            Log.d("Notifications", "Permission denied")
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Create notification channel
+        createNotificationChannel()
+
+        // Request permission on Android 13 and above
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+
+            if (ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+
+                requestPermission.launch(
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+            }
+        }
 
         // Start the Jetpack Compose UI
         setContent {
@@ -82,7 +124,30 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    // Create daily mood reminder notification channel
+    private fun createNotificationChannel() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
+            val channel = NotificationChannel(
+                "mood_reminder",
+                "Daily Mood Reminder",
+                NotificationManager.IMPORTANCE_DEFAULT
+            )
+
+            channel.description =
+                "Daily reminders to record your mood"
+
+            val manager = getSystemService(
+                NotificationManager::class.java
+            )
+
+            manager.createNotificationChannel(channel)
+        }
+    }
 }
+
 
 // Manage Firebase Authentication
 @Composable
@@ -116,6 +181,7 @@ fun TUSMindSpaceApp() {
                 "email" to user.email,
                 "createdAt" to user.metadata?.creationTimestamp
             )
+
             if (!user.displayName.isNullOrBlank()) {
                 userData["fullName"] = user.displayName
             }
@@ -193,6 +259,7 @@ fun TUSMindSpaceApp() {
     }
 }
 
+
 // Manage existing application screens
 @Composable
 fun MainAppScreens(
@@ -203,6 +270,7 @@ fun MainAppScreens(
     // Get application context
     val context = LocalContext.current.applicationContext
 
+    // Get user's full name
     val userName = FirebaseAuth.getInstance()
         .currentUser?.displayName.orEmpty()
 
@@ -215,10 +283,11 @@ fun MainAppScreens(
             "tusmindspace_database_$userId"
         )
 
-            // UPDATED: Register both database migrations
+            // UPDATED: Register all database migrations
             .addMigrations(
                 AppDatabase.MIGRATION_2_3,
-                AppDatabase.MIGRATION_3_4
+                AppDatabase.MIGRATION_3_4,
+                AppDatabase.MIGRATION_4_5
             )
 
             .build()
@@ -252,8 +321,7 @@ fun MainAppScreens(
         }
     )
 
-    // NEW: Create MeditationViewModel
-    // Connect MeditationViewModel to MeditationDao
+    // Create MeditationViewModel
     val meditationViewModel: MeditationViewModel = viewModel(
         key = "meditation_$userId",
         factory = object : ViewModelProvider.Factory {
@@ -268,6 +336,58 @@ fun MainAppScreens(
             }
         }
     )
+
+    // NEW: Create SettingsViewModel
+    val settingsViewModel: SettingsViewModel = viewModel(
+        key = "settings_$userId",
+        factory = object : ViewModelProvider.Factory {
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(
+                modelClass: Class<T>
+            ): T {
+                return SettingsViewModel(
+                    database.userPreferencesDao()
+                ) as T
+            }
+        }
+    )
+
+    // NEW: Restore saved reminder when user opens the app
+    LaunchedEffect(userId) {
+
+        val preferences =
+            database.userPreferencesDao()
+                .getPreferences()
+                .first()
+
+        // Check that the same user is still logged in
+        if (FirebaseAuth.getInstance().currentUser?.uid == userId) {
+
+            if (
+                preferences != null &&
+                preferences.notificationsEnabled &&
+                NotificationManagerCompat
+                    .from(context)
+                    .areNotificationsEnabled()
+            ) {
+
+                ReminderScheduler.scheduleReminder(
+                    context = context,
+                    userId = userId,
+                    hour = preferences.reminderHour,
+                    minute = preferences.reminderMinute
+                )
+
+            } else {
+
+                ReminderScheduler.cancelReminder(
+                    context = context,
+                    userId = userId
+                )
+            }
+        }
+    }
 
     // Create navigation controller
     val navController = rememberNavController()
@@ -298,18 +418,38 @@ fun MainAppScreens(
                     navController.navigate("settings")
                 },
 
-                // NEW: Pass user's name to Home screen
+                // Pass user's name to Home screen
                 userName = userName
             )
         }
-        // Settings screen
+
+        // UPDATED: Settings screen
         composable("settings") {
 
             SettingsScreen(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onLogoutClick = onLogout
+
+                onLogoutClick = {
+
+                    // NEW: Cancel reminders when logging out
+                    ReminderScheduler.cancelReminder(
+                        context = context,
+                        userId = userId
+                    )
+
+                    // Remove existing mood reminder notification
+                    NotificationManagerCompat
+                        .from(context)
+                        .cancel(1001)
+
+                    // Existing Firebase logout
+                    onLogout()
+                },
+
+                // NEW: Connect SettingsViewModel
+                settingsViewModel = settingsViewModel
             )
         }
 
@@ -402,7 +542,7 @@ fun MainAppScreens(
             }
         }
 
-        // UPDATED: Guided Meditation screen
+        // Guided Meditation screen
         composable("med") {
 
             MeditationScreen(
@@ -414,7 +554,7 @@ fun MainAppScreens(
                     navController.navigate("meditation_history")
                 },
 
-                // NEW: Open selected meditation
+                // Open selected meditation
                 onMeditationClick = { meditationName ->
 
                     navController.navigate(
@@ -424,7 +564,7 @@ fun MainAppScreens(
             )
         }
 
-        // NEW: Meditation Details screen
+        // Meditation Details screen
         composable(
             route = "meditation_details/{meditationName}",
 
@@ -457,7 +597,7 @@ fun MainAppScreens(
             }
         }
 
-        // UPDATED: Meditation History screen
+        // Meditation History screen
         composable("meditation_history") {
 
             MeditationHistoryScreen(
@@ -465,7 +605,6 @@ fun MainAppScreens(
                     navController.popBackStack()
                 },
 
-                // NEW: Connect history to MeditationViewModel
                 meditationViewModel = meditationViewModel
             )
         }
