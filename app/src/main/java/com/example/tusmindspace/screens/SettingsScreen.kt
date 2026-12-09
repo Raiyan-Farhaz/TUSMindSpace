@@ -261,7 +261,7 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // UPDATED: Save preferences button
+        // Save preferences button
         Button(
             onClick = {
 
@@ -276,7 +276,7 @@ fun SettingsScreen(
                     statusMessage =
                         "Please allow notifications in Android settings."
 
-                    // NEW: Check exact alarm permission
+                    // Check exact alarm permission
                 } else if (
                     notificationsEnabled &&
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -325,9 +325,6 @@ fun SettingsScreen(
             )
         }
 
-
-
-
         // Display feedback message
         if (statusMessage.isNotBlank()) {
 
@@ -344,38 +341,10 @@ fun SettingsScreen(
 
         HorizontalDivider()
 
-        // Existing Dark Mode preference
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
 
-            Text(
-                text = "Dark Mode",
-                color = Color.Black
-            )
+        Spacer(modifier = Modifier.height(24.dp))
 
-            Switch(
-                checked = false,
-                onCheckedChange = null,
-                enabled = false
-            )
-        }
-
-        HorizontalDivider()
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "Dark mode coming soon",
-            fontSize = 12.sp,
-            color = Color.Gray
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        // Existing Logout button
+        // Logout button
         Button(
             onClick = onLogoutClick,
             modifier = Modifier.fillMaxWidth(),

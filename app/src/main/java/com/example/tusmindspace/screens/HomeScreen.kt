@@ -32,7 +32,7 @@ fun HomeScreen(
     onResourcesClick: () -> Unit,
     onSettingsClick: () -> Unit,
 
-    // NEW: Receive the user's name
+    // Receive the user's name
     userName: String = ""
 ) {
 
@@ -97,7 +97,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // NEW: Personalised welcome message
+        //  Personalised welcome message
         Text(
             text = if (userName.isNotBlank()) {
                 "Welcome, $userName!"
@@ -112,7 +112,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // NEW: Friendly wellbeing message
+        //  Friendly wellbeing message
         Text(
             text = "How are you feeling today?",
             fontSize = 14.sp,

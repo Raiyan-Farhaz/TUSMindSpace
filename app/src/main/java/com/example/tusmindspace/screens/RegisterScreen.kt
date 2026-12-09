@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
 
-// NEW: Firebase user profile
+//  Firebase user profile
 import com.google.firebase.auth.UserProfileChangeRequest
 
 @Composable
@@ -26,7 +26,7 @@ fun RegisterScreen(
     // Firebase Authentication
     val auth = remember { FirebaseAuth.getInstance() }
 
-    // NEW: Store user's full name
+    //  Store user's full name
     var fullName by remember { mutableStateOf("") }
 
     // Store user input
@@ -36,10 +36,10 @@ fun RegisterScreen(
     var message by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
 
-    // NEW: Remember account if profile saving needs a retry
+    //  Remember account if profile saving needs a retry
     var accountCreated by remember { mutableStateOf(false) }
 
-    // NEW: Save name to Firebase user profile
+    //  Save name to Firebase user profile
     fun saveUserName() {
 
         val user = auth.currentUser
@@ -97,7 +97,7 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // NEW: Full Name field
+        //  Full Name field
         OutlinedTextField(
             value = fullName,
             onValueChange = { fullName = it },

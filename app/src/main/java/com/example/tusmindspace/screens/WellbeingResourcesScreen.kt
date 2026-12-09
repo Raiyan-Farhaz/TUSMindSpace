@@ -27,7 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 
-// NEW: Google Maps imports
+//  Google Maps imports
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -42,10 +42,10 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
     val context = LocalContext.current
 
-    // NEW: Approximate TUS Moylish location
+    //  Approximate TUS Moylish location
     val tusLocation = LatLng(52.6747, -8.6490)
 
-    // NEW: Initial map position and zoom level
+    //  Initial map position and zoom level
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(
             tusLocation,
@@ -143,7 +143,7 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
             )
         ) {
 
-            // NEW: TUS Moylish marker
+            //  TUS Moylish marker
             Marker(
                 state = MarkerState(
                     position = tusLocation
@@ -155,7 +155,7 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // NEW: Map instructions
+        //Map instructions
         Text(
             text = "Tap a map marker to view location information.",
             fontSize = 12.sp,

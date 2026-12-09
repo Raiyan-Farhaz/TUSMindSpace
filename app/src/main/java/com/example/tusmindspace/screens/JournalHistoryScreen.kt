@@ -19,7 +19,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// NEW: Import for shortening the description
+//  Import for shortening the description
 import androidx.compose.ui.text.style.TextOverflow
 
 // Screen that displays saved journal entries
@@ -76,7 +76,7 @@ fun JournalHistoryScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // NEW: Screen description
+        //  Screen description
         Text(
             text = "View your previous journal entries",
             fontSize = 14.sp,
@@ -116,7 +116,7 @@ fun JournalHistoryScreen(
                             .padding(16.dp)
                     ) {
 
-                        // NEW: Display journal title
+                        //  Display journal title
                         Text(
                             text = journal.title,
                             fontSize = 18.sp,
@@ -149,7 +149,7 @@ fun JournalHistoryScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        // NEW: View Details button
+                        //  View Details button
                         TextButton(
                             onClick = {
                                 onDetailsClick(journal.id)

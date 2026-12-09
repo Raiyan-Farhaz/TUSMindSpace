@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
 import com.example.tusmindspace.R
 import com.example.tusmindspace.viewmodel.JournalViewModel
 
-// NEW: Scrolling and state imports
+//  Scrolling and state imports
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,7 +32,7 @@ fun JournalScreen(
     journalViewModel: JournalViewModel
 ) {
 
-    // NEW: Temporarily stores the journal title
+    //  Temporarily stores the journal title
     var journalTitle by rememberSaveable {
         mutableStateOf("")
     }
@@ -131,7 +131,7 @@ fun JournalScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // NEW: Journal title label
+        //  Journal title label
         Text(
             text = "Journal Title",
             fontSize = 16.sp,
@@ -141,7 +141,7 @@ fun JournalScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // NEW: Journal title input field
+        //  Journal title input field
         OutlinedTextField(
             value = journalTitle,
             onValueChange = {
@@ -166,7 +166,7 @@ fun JournalScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // NEW: Journal description label
+        //  Journal description label
         Text(
             text = "Description",
             fontSize = 16.sp,
@@ -206,7 +206,7 @@ fun JournalScreen(
         Button(
             onClick = {
 
-                // NEW: Check both title and description
+                //  Check both title and description
                 if (
                     journalTitle.isNotBlank() &&
                     journalText.isNotBlank()
@@ -225,7 +225,7 @@ fun JournalScreen(
                         Toast.LENGTH_SHORT
                     ).show()
 
-                    // NEW: Clear both input fields
+                    // Clear both input fields
                     journalTitle = ""
                     journalText = ""
 

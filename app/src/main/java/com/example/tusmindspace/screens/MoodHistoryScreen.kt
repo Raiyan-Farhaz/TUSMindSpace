@@ -2,6 +2,7 @@ package com.example.tusmindspace.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -76,11 +77,29 @@ fun MoodHistoryScreen(
             .padding(24.dp)
     ) {
 
-        // Screen heading
-        Text(
-            text = "Mood History",
-            style = MaterialTheme.typography.headlineMedium
-        )
+        // UPDATED: Back arrow and screen heading
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            // Back arrow
+            Text(
+                text = "←",
+                fontSize = 26.sp,
+                modifier = Modifier.clickable {
+                    onBackClick()
+                }
+            )
+
+            Spacer(modifier = Modifier.width(15.dp))
+
+            // Screen heading
+            Text(
+                text = "Mood History",
+                style = MaterialTheme.typography.headlineMedium
+            )
+        }
 
         Spacer(modifier = Modifier.height(20.dp))
 

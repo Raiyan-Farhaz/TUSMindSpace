@@ -22,7 +22,7 @@ fun MeditationScreen(
     onBackClick: () -> Unit,
     onHistoryClick: () -> Unit,
 
-    // NEW: Open selected meditation
+    //  Open selected meditation
     onMeditationClick: (String) -> Unit
 ) {
 
@@ -136,7 +136,7 @@ fun MeditationCard(
     name: String,
     duration: String,
 
-    // NEW: Make the card clickable
+    //  Make the card clickable
     onClick: () -> Unit
 ) {
 
