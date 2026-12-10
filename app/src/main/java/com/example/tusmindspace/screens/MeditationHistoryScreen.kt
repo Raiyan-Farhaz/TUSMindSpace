@@ -20,6 +20,7 @@ import com.example.tusmindspace.viewmodel.MeditationViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.text.style.TextAlign
 
 // Creates the Meditation History screen
 @Composable
@@ -133,8 +134,10 @@ fun MeditationHistoryScreen(
             ) {
 
                 Text(
-                    text = "No meditation sessions completed yet.",
-                    color = Color.Gray
+                    text = "No completed sessions yet. Start a meditation to build your history.",
+                    color = Color.Gray,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
                 )
             }
 

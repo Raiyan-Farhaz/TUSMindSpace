@@ -129,7 +129,7 @@ fun WellbeingResourcesScreen(onBackClick: () -> Unit) {
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        // NEW: Interactive Google Maps
+        // Interactive Google Maps
         GoogleMap(
             modifier = Modifier
                 .fillMaxWidth()

@@ -14,7 +14,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         JournalEntity::class,
         MeditationEntity::class,
 
-        // NEW: User preferences
+        //  User preferences
         UserPreferencesEntity::class
     ],
     version = 5,
@@ -67,7 +67,7 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        // NEW: Upgrade database from version 4 to version 5
+        //  Upgrade database from version 4 to version 5
         val MIGRATION_4_5 = object : Migration(4, 5) {
 
             override fun migrate(db: SupportSQLiteDatabase) {
